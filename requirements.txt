@@ -1,0 +1,2 @@
+# Vercel installs Python dependencies from this file for api/index.py
+-r backend/requirements.txt
