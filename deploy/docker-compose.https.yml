@@ -1,0 +1,15 @@
+# Optional HTTPS with automatic Let's Encrypt certificates (needs a domain pointing at the EC2 IP,
+# and port 443 open in the security group).
+#   DOMAIN=atlas.example.com docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml up -d --build
+services:
+  frontend:
+    ports: !reset []
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [frontend]
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${DOMAIN:?set DOMAIN} --to frontend:80
+    volumes: [caddy_data:/data]
+volumes:
+  caddy_data:
