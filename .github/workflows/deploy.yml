@@ -1,0 +1,16 @@
+# Manual deploy to EC2 over SSH. Add repo secrets: EC2_HOST, EC2_SSH_KEY (private key contents).
+name: Deploy
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull and rebuild on EC2
+        env:
+          KEY: ${{ secrets.EC2_SSH_KEY }}
+          HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          install -m 600 /dev/null key.pem && printf '%s\n' "$KEY" > key.pem
+          ssh -i key.pem -o StrictHostKeyChecking=accept-new ec2-user@"$HOST" \
+            'cd ~/atlas && git pull && sudo docker compose up -d --build'
